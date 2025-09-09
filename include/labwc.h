@@ -303,6 +303,8 @@ struct server {
 	struct wlr_tablet_manager_v2 *tablet_manager;
 	struct wlr_security_context_manager_v1 *security_context_manager_v1;
 
+	struct wlr_color_representation_manager_v1 *color_representation_manager;
+
 	/* Set when in cycle (alt-tab) mode */
 	struct cycle_state cycle;
 

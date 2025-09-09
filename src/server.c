@@ -8,6 +8,7 @@
 #include <wlr/backend/multi.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_alpha_modifier_v1.h>
+#include <wlr/types/wlr_color_representation_v1.h>
 #include <wlr/types/wlr_data_control_v1.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_drm.h>
@@ -39,6 +40,8 @@
 #include <wlr/types/wlr_xdg_foreign_registry.h>
 #include <wlr/types/wlr_xdg_foreign_v1.h>
 #include <wlr/types/wlr_xdg_foreign_v2.h>
+
+#include "color-representation-v1-protocol.h"
 
 #if HAVE_XWAYLAND
 #include <wlr/xwayland.h>
@@ -716,6 +719,42 @@ server_init(struct server *server)
 	wl_signal_add(&server->tearing_control->events.new_object, &server->tearing_new_object);
 
 	server->tablet_manager = wlr_tablet_v2_create(server->wl_display);
+
+	struct wlr_color_representation_v1_options color_repr_options = {
+		.supported_alpha_modes = (enum wp_color_representation_surface_v1_alpha_mode[]){
+			WP_COLOR_REPRESENTATION_SURFACE_V1_ALPHA_MODE_PREMULTIPLIED_ELECTRICAL,
+		},
+		.supported_alpha_modes_len = 1,
+		.supported_coeffs_and_ranges = (struct wlr_color_representation_v1_coeffs_and_range[]){
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT601,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_LIMITED
+			},
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT601,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_FULL
+			},
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT709,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_LIMITED
+			},
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT709,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_FULL
+			},
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT2020,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_LIMITED
+			},
+			{
+				WP_COLOR_REPRESENTATION_SURFACE_V1_COEFFICIENTS_BT2020,
+				WP_COLOR_REPRESENTATION_SURFACE_V1_RANGE_FULL
+			},
+		},
+		.supported_coeffs_and_ranges_len = 6,
+	};
+	server->color_representation_manager = wlr_color_representation_manager_v1_create(
+		server->wl_display, 1, &color_repr_options);
 
 	layers_init(server);
 
